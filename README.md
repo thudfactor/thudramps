@@ -25,7 +25,7 @@ Without linking, run `node src/cli.ts …` from the repository.
 ## Command line
 
 ```text
-ramp <color>[:<name>] [<color>[:<name>] ...] [--filename <path>]
+ramp <color>[:<name>] [<color>[:<name>] ...] [--filename <path>] [--compare[=<path>]]
 ramp --help
 ```
 
@@ -34,6 +34,7 @@ ramp --help
 | `<color>` | Hex color: `#rgb`, `#rrggbb`, `rgb` or `rrggbb`, any case. Alpha is rejected. |
 | `:<name>` | Optional ramp name: lowercase letters, digits and single hyphens, starting with a letter. |
 | `-f`, `--filename <path>` | Write the CSS to `<path>` (overwriting it). If omitted, the CSS goes to stdout. |
+| `--compare[=<path>]` | Also write a [comparison stylesheet](#comparison-stylesheet). |
 | `-h`, `--help` | Show usage. |
 
 **Quoting**: in most shells an unquoted word that starts with `#` begins a comment. Either quote
@@ -96,19 +97,59 @@ Use them like any custom property: `background: var(--oxblood-500);`.
   `oklch()` value, and every `var()` using it would break. The `color-gamut` query matches P3 *or
   wider* displays (Rec. 2020 included), so standard displays keep the tool-mapped fallback.
 
+## Comparison stylesheet
+
+The main stylesheet chooses a single value per step depending on the display, so a page can never
+show the wide-gamut color and its fallback together. `--compare` writes a second, reference-only
+stylesheet. It declares three properties per step unconditionally, so you can view them side by
+side, for example in a Storybook story:
+
+| Property | What it is |
+|----------|------------|
+| `--<name>-<step>-wide` | The `oklch()` value from the main stylesheet. |
+| `--<name>-<step>-fallback` | The `hsl()` fallback from the main stylesheet. |
+| `--<name>-<step>-clipped` | What a browser on an sRGB display would show for `-wide`: each RGB channel clamped separately, with no gamut mapping. |
+
+```sh
+ramp 5b1414:oxblood ad722c -f palette.css --compare   # → palette.compare.css
+ramp 5b1414:oxblood --compare=review/oxblood.css      # main CSS to stdout
+```
+
+- **The path is optional**: without one, `.compare` is inserted before the extension of the
+  `--filename` path.
+- **Attach the path with `=`**: in `--compare out.css`, `out.css` would be read as a color.
+- **Errors**: `--compare` with no path and no `--filename`, or a comparison path that is the same as
+  `--filename`, are input errors, and nothing is written.
+
+```html
+<link rel="stylesheet" href="palette.compare.css">
+<ul class="swatches">
+  <li><span style="background: var(--oxblood-500-wide)"></span>wide</li>
+  <li><span style="background: var(--oxblood-500-fallback)"></span>fallback</li>
+  <li><span style="background: var(--oxblood-500-clipped)"></span>clipped</li>
+</ul>
+```
+
+**Use a P3 display for this.** On an sRGB display the browser clips `-wide` itself, so it no longer
+shows the real color. `-clipped` is already inside sRGB, so it shows the clipping result on any
+display. Expect the biggest gaps between `-clipped` and `-fallback` in vivid reds and magentas,
+where clipping mostly gets lightness wrong. For many hues the gap is small, because the wide values
+are already limited to P3.
+
 ## Library
 
 ```ts
-import { parseColorArgs, generateRamps, renderCss, InputError } from 'thudramps';
+import { parseColorArgs, generateRamps, renderCss, renderComparisonCss, InputError } from 'thudramps';
 
 const inputs = parseColorArgs(['#5b1414:oxblood', 'ad722c']);
 // → [{ hex: '#5b1414', name: 'oxblood' }, { hex: '#ad722c' }]
 
 const ramps = generateRamps(inputs);
 // → [{ name: 'oxblood', nameSource: 'user', base: '#5b1414', steps: [ … 11 steps ] }, …]
-// each step: { label: 50, wide: { l, c, h }, fallback: { h, s, l } }
+// each step: { label: 50, wide: { l, c, h }, fallback: { h, s, l }, clipped: { h, s, l } }
 
 const css = renderCss(ramps);
+const comparison = renderComparisonCss(ramps);   // see "Comparison stylesheet"
 
 try {
   parseColorArgs(['gggggg', '#12345']);
@@ -119,7 +160,7 @@ try {
 }
 ```
 
-`generateRamps` and `renderCss` are pure and deterministic: the same input always produces
+`generateRamps`, `renderCss` and `renderComparisonCss` are pure and deterministic: the same input always produces
 byte-identical CSS.
 
 ## Development

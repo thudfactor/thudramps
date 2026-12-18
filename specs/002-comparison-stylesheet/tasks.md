@@ -178,13 +178,13 @@ should have matching values.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T020 [P] Add a "Comparison stylesheet" section to `README.md` covering:
+- [X] T020 [P] Add a "Comparison stylesheet" section to `README.md` covering:
   - the `--compare` synopsis and path rules;
   - the minimal markup example from contracts/comparison-css.md;
   - the caveat that the comparison is only accurate on a P3 display;
   - what `-clipped` represents.
-- [ ] T021 [P] Add a `0.2.0` entry to `CHANGELOG.md`, and set `package.json` `version` to `0.2.0`.
-- [ ] T022 Final gate:
+- [X] T021 [P] Add a `0.2.0` entry to `CHANGELOG.md`, and set `package.json` `version` to `0.2.0`.
+- [X] T022 Final gate:
   - `npm test` and `npm run typecheck` are green;
   - the golden regression passes (quickstart #9);
   - the exports match contracts/library-api.md;
