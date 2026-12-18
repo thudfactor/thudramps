@@ -1,6 +1,6 @@
 {
   "name": "thudramps",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Generate OKLCH color ramps with tool-controlled sRGB fallbacks",
   "license": "MIT",
   "private": true,

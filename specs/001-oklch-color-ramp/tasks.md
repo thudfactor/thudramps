@@ -251,7 +251,7 @@ and 4.
   `assignNames` (`data-model.md` `Ramp.name`, `Ramp.nameSource`). Update the US1 tests that
   assumed the interim names. Depends on T032 and T033.
 - [X] T035 [US3] Print the name summary to stderr in `src/cli.ts`. Satisfies T030.
-- [ ] T036 [US3] Carry out the SC-008 naming review (quickstart.md, "Naming review"):
+- [X] T036 [US3] Carry out the SC-008 naming review (quickstart.md, "Naming review"):
   - Run `ramp $(cat tests/fixtures/naming-review.txt)` and record each name and whether it is
     plausible.
   - Write the results to `specs/001-oklch-color-ramp/naming-review.md`.
@@ -263,15 +263,15 @@ and 4.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T037 [P] Write `README.md` (Principle III). Cover installation (`npm link`), the command
+- [X] T037 [P] Write `README.md` (Principle III). Cover installation (`npm link`), the command
   synopsis with examples from contracts/cli.md, library usage with examples for each export, the
   output structure and why it is built that way (research.md R8), and the limitation that the
   package can't be published to npm without a build step.
-- [ ] T038 [P] Create `CHANGELOG.md` with a `0.1.0` entry, and set `package.json` `version` to
+- [X] T038 [P] Create `CHANGELOG.md` with a `0.1.0` entry, and set `package.json` `version` to
   `0.1.0` (Principle IV).
-- [ ] T039 Run quickstart.md scenario 10, the performance check: 10 colors in under 1 s
+- [X] T039 Run quickstart.md scenario 10, the performance check: 10 colors in under 1 s
   (SC-005).
-- [ ] T040 Final gate: `npm test` and `npm run typecheck` are green, and `src/index.ts` exports
+- [X] T040 Final gate: `npm test` and `npm run typecheck` are green, and `src/index.ts` exports
   match contracts/library-api.md exactly.
 
 ---

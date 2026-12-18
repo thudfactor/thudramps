@@ -31,7 +31,8 @@
 - Counting the borderline names as plausible gives **19/20**, which passes.
 - Counting them as not plausible gives **13/20**, which fails.
 
-**Reviewer verdict**: _pending (the user decides)_
+**Reviewer verdict** (user, 2026-12-18): **Accepted.** The user will name important colors
+explicitly with the `:<name>` suffix, and automatic names are good enough for the rest.
 
 **If it fails, the options are** (each one needs a spec or plan amendment):
 - Switch to a plainer dataset, such as the XKCD survey (research R2's rejected alternative).
