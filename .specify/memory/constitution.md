@@ -52,10 +52,14 @@ to use and safe to refactor.
 
 ## Technical Constraints
 
-- TODO(TECH_STACK): Language, runtime, package registry, and distribution target are not yet
-  decided. The first `/speckit-plan` MUST choose them and amend this section.
-- Whatever stack is chosen MUST support static type checking (native or via tooling) and an
-  automated test runner usable in CI.
+- Runtime: Node.js ≥ 24, ES modules (`"type": "module"`).
+- Language: TypeScript executed directly via Node's native type stripping; no build step.
+  Only erasable syntax is permitted (no `enum`, `namespace`, or parameter properties), enforced
+  by `erasableSyntaxOnly`. Type checking runs via `tsc --noEmit`.
+- Testing: `node:test` with `node:assert/strict`, run via `node --test`.
+- Distribution: run from the repository or via `npm link`. Publishing to a package registry
+  requires adding a compile step first, because Node does not strip types inside
+  `node_modules`. That change MUST be planned as its own feature.
 - Runtime dependencies are subject to Principle II; dev-only tooling is exempt from the
   justification requirement but SHOULD be kept minimal.
 
@@ -82,4 +86,4 @@ to use and safe to refactor.
 - Compliance is reviewed at each plan's Constitution Check and at code review. Any justified
   exception MUST be recorded in the plan's Complexity Tracking table.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-18
+**Version**: 1.1.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-18
