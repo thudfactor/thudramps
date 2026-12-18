@@ -92,6 +92,9 @@ README.md                # usage + examples (Principle III)
 
 src/
 ├── index.ts             # public exports only
+├── types.ts             # shared public types
+├── errors.ts            # InputError
+├── color.ts             # culori mode registration, converters, gamut tests
 ├── parse.ts             # argv tokens → ColorInput[], hex/name validation, InputError
 ├── scale.ts             # lightness + chroma-taper constants, step labels
 ├── ramp.ts              # RootColor analysis, step construction, P3/sRGB gamut mapping

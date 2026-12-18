@@ -15,7 +15,6 @@ export interface Hsl {
 export interface Step {
   label: StepLabel;
   wide: Oklch;
-  fallback: Hsl;
 }
 
 export interface Ramp {

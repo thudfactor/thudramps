@@ -83,12 +83,12 @@ OKLCH ramp plus a `base` entry for each input color.
 
 ### Tests for User Story 1 ⚠️ (write first; they must fail)
 
-- [ ] T010 [P] [US1] Write `tests/unit/parse.test.ts` for hex parsing:
+- [X] T010 [P] [US1] Write `tests/unit/parse.test.ts` for hex parsing:
   - Normalization (`data-model.md` `ColorArg.hex`): 3 or 6 digits, any case, `#` optional →
     `#rrggbb` lowercase.
   - Rejections: 4 or 8 digits, wrong lengths, and non-hex characters.
   - Every invalid argument is reported, quoted using `data-model.md` `ColorArg.source`.
-- [ ] T011 [P] [US1] Write `tests/unit/ramp.test.ts` for analyzing the root color and building
+- [X] T011 [P] [US1] Write `tests/unit/ramp.test.ts` for analyzing the root color and building
   steps:
   - Root color (`data-model.md` `RootColor.l`, `RootColor.c`, `RootColor.h`): `h` is undefined
     for `#808080`, `#000000` and `#ffffff`.
@@ -97,17 +97,17 @@ OKLCH ramp plus a `base` entry for each input color.
   - P3 gamut: the value lies inside P3, allowing for the rounding tolerance in R7.
   - Achromatic roots give C = 0 and H = 0 at every step.
   - Step order (`data-model.md` `Ramp.steps`): 11 steps, with L strictly decreasing.
-- [ ] T012 [P] [US1] Write `tests/unit/css.test.ts` for the interim single-block rendering:
+- [X] T012 [P] [US1] Write `tests/unit/css.test.ts` for the interim single-block rendering:
   - Property names follow contracts/css-output.md rule 3.
   - Fixed decimals: L and C to 3 places, H to 2, and `-0` printed as `0` (rule 4).
   - `-base` is last within each ramp and printed as hex (research.md R7).
   - LF line endings, a trailing newline, and a header comment without a timestamp (rules 5–6).
-- [ ] T013 [P] [US1] Write `tests/contract/library-api.test.ts`:
+- [X] T013 [P] [US1] Write `tests/contract/library-api.test.ts`:
   - `parseColorArgs` → `generateRamps` → `renderCss` keeps input order.
   - Output is byte-identical across repeated calls (FR-014).
   - `generateRamps` throws `InputError` on invalid hex.
   - `src/index.ts` exports exactly the names listed in contracts/library-api.md.
-- [ ] T014 [P] [US1] Write `tests/contract/cli.test.ts`, which spawns `node src/cli.ts` (a
+- [X] T014 [P] [US1] Write `tests/contract/cli.test.ts`, which spawns `node src/cli.ts` (a
   temp-file sketch for the file I/O cases follows the task list):
   - Output: CSS goes to stdout when `-f` is absent, and the file is written when `-f` is given.
   - Overwrite: overwriting an existing file prints a notice on stderr.
@@ -120,31 +120,31 @@ OKLCH ramp plus a `base` entry for each input color.
 
 ### Implementation for User Story 1
 
-- [ ] T015 [P] [US1] Implement hex parsing in `src/parse.ts` (`parseColorArgs`): normalize and
+- [X] T015 [P] [US1] Implement hex parsing in `src/parse.ts` (`parseColorArgs`): normalize and
   validate `data-model.md` `ColorArg.hex`, keep `data-model.md` `ColorArg.source` for messages,
   and collect every problem into one `InputError`. Satisfies T010.
-- [ ] T016 [P] [US1] Implement `analyzeRoot` and `buildSteps` in `src/ramp.ts`, using
+- [X] T016 [P] [US1] Implement `analyzeRoot` and `buildSteps` in `src/ramp.ts`, using
   `culori/fn` converters and the chroma bisection into P3 (research.md R5, R7).
   - Fields: `data-model.md` `RootColor.l`, `RootColor.c`, `RootColor.h`, `Step.label` and
     `Step.wide`.
   - Rounding: round `Step.wide` to the precision in R7 at construction time, so the values the
     library returns match what is rendered.
   - Satisfies T011.
-- [ ] T017 [US1] Implement `generateRamps` in `src/ramp.ts`. It validates its inputs, builds the
+- [X] T017 [US1] Implement `generateRamps` in `src/ramp.ts`. It validates its inputs, builds the
   ramps in input order, normalizes `base` to `#rrggbb` lowercase, and assigns the interim names
   `color-<n>` (`data-model.md` `Ramp.name`, `Ramp.nameSource`, `Ramp.root`, `Ramp.steps`).
   Depends on T015 and T016.
-- [ ] T018 [P] [US1] Implement `renderCss` and the number formatters in `src/css.ts`, using the
+- [X] T018 [P] [US1] Implement `renderCss` and the number formatters in `src/css.ts`, using the
   interim single `:root` block of `oklch()` values plus `-base`. Satisfies T012.
-- [ ] T019 [US1] Export `parseColorArgs`, `generateRamps` and `renderCss` from `src/index.ts`.
+- [X] T019 [US1] Export `parseColorArgs`, `generateRamps` and `renderCss` from `src/index.ts`.
   Satisfies T013.
-- [ ] T020 [US1] Implement `src/cli.ts` with a `#!/usr/bin/env node` shebang.
+- [X] T020 [US1] Implement `src/cli.ts` with a `#!/usr/bin/env node` shebang.
   - Parse arguments with `node:util` `parseArgs` (`-f`/`--filename`, `-h`/`--help`,
     `allowPositionals`).
   - Implement the stream rules, overwrite notice and exit codes 0/1/2 from contracts/cli.md.
   - Import only from `src/index.ts`.
   - Satisfies T014.
-- [ ] T021 [US1] Run `npm link`, then quickstart.md scenarios 1, 2, 5, 6 and 7. Every scenario
+- [X] T021 [US1] Run `npm link`, then quickstart.md scenarios 1, 2, 5, 6 and 7. Every scenario
   except 3, 4 and 8 should match its expected result with interim names.
 
 **Checkpoint**: The MVP works. You can generate usable OKLCH ramp files from the command line.
