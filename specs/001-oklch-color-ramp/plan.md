@@ -10,8 +10,8 @@
 `ramp` is a command-line tool, backed by a small library, that turns hex colors into 11-step
 OKLCH ramps on a fixed lightness scale, plus an exact `base` entry for each color. The output is
 a CSS file of custom properties. Each step carries an HSL fallback that the tool maps into sRGB
-itself (CSS Color 4 chroma reduction, implemented with culori). The OKLCH value overrides the
-fallback only when both the display gamut is P3 or wider and the browser supports `oklch()`. A
+itself, by reducing chroma while holding lightness and hue fixed (research R7). The OKLCH value
+overrides the fallback only when both the display gamut is P3 or wider and the browser supports `oklch()`. A
 ramp gets the user's name for it, or otherwise the nearest name from color-name-list's `bestof`
 set.
 

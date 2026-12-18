@@ -20,8 +20,10 @@ export interface Ramp {
 
 export interface ColorInput { hex: string; name?: string }
 
+export interface InputProblem { readonly argument: string; readonly reason: string }
+
 export class InputError extends Error {
-  readonly problems: readonly { argument: string; reason: string }[];
+  readonly problems: readonly InputProblem[];
 }
 
 /** Parse CLI-style tokens ("5b1414", "#5b1414:crimson"). Throws InputError listing all problems. */

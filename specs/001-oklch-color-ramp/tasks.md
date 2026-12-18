@@ -27,18 +27,18 @@ its own.
 
 **Purpose**: Set up the toolchain described in plan.md Technical Context and research.md R3/R4.
 
-- [ ] T001 Create `package.json` with:
+- [X] T001 Create `package.json` with:
   - `"name": "thudramps"`, `"version": "0.0.0"`, `"type": "module"` and
     `"engines": { "node": ">=24" }`.
   - `"bin": { "ramp": "./src/cli.ts" }`.
   - Scripts: `"test": "node --test"` and `"typecheck": "tsc --noEmit"`.
   - Install the runtime dependencies `culori@^4` and `color-name-list@^14`, and the dev
     dependencies `typescript`, `@types/culori` and `@types/node`.
-- [ ] T002 [P] Create `tsconfig.json` with `strict`, `noEmit`, `erasableSyntaxOnly`,
+- [X] T002 [P] Create `tsconfig.json` with `strict`, `noEmit`, `erasableSyntaxOnly`,
   `allowImportingTsExtensions`, `verbatimModuleSyntax`, `module`/`moduleResolution` `nodenext`,
   `target` `es2024`, and `include` `["src", "tests"]`.
-- [ ] T003 [P] Add `node_modules/` to `.gitignore`.
-- [ ] T004 Add a toolchain smoke test in `tests/unit/smoke.test.ts` that imports `culori/fn` and
+- [X] T003 [P] Add `node_modules/` to `.gitignore`.
+- [X] T004 Add a toolchain smoke test in `tests/unit/smoke.test.ts` that imports `culori/fn` and
   `color-name-list/bestof`. Confirm that `npm test` and `npm run typecheck` both pass.
 
 ---
@@ -49,18 +49,18 @@ its own.
 
 **⚠️ CRITICAL**: Complete this phase before starting any user story.
 
-- [ ] T005 [P] Write `tests/unit/scale.test.ts`. Cover the step labels (`data-model.md`
+- [X] T005 [P] Write `tests/unit/scale.test.ts`. Cover the step labels (`data-model.md`
   `Step.label`): exactly 11, in the order 50 → 950. Also check that the lightness values match
   the research.md R5 table and strictly decrease, and that the taper values match the R5 table.
-- [ ] T006 [P] Write `tests/unit/errors.test.ts`. `InputError` should be an `instanceof Error`,
+- [X] T006 [P] Write `tests/unit/errors.test.ts`. `InputError` should be an `instanceof Error`,
   expose a readonly `problems` array of `{ argument, reason }`, and have a `message` that
   includes one `ramp: <argument>: <reason>` line per problem (contracts/cli.md, "Error message
   format").
-- [ ] T007 [P] Implement the `STEP_LABELS`, `LIGHTNESS` and `CHROMA_TAPER` constants and the
+- [X] T007 [P] Implement the `STEP_LABELS`, `LIGHTNESS` and `CHROMA_TAPER` constants and the
   `StepLabel` type in `src/scale.ts`, satisfying T005 (`data-model.md` `Step.label`).
-- [ ] T008 [P] Implement `InputError` in `src/errors.ts`, satisfying T006. Use only erasable
+- [X] T008 [P] Implement `InputError` in `src/errors.ts`, satisfying T006. Use only erasable
   syntax: no parameter properties.
-- [ ] T009 Create `src/index.ts` declaring the public types `StepLabel`, `Oklch`, `Hsl`, `Step`,
+- [X] T009 Create `src/index.ts` declaring the public types `StepLabel`, `Oklch`, `Hsl`, `Step`,
   `Ramp` and `ColorInput` exactly as listed in contracts/library-api.md, and re-exporting
   `InputError`. Function exports are added in later phases.
 
@@ -124,7 +124,7 @@ OKLCH ramp plus a `base` entry for each input color.
   validate `data-model.md` `ColorArg.hex`, keep `data-model.md` `ColorArg.source` for messages,
   and collect every problem into one `InputError`. Satisfies T010.
 - [ ] T016 [P] [US1] Implement `analyzeRoot` and `buildSteps` in `src/ramp.ts`, using
-  `culori/fn` converters and `toGamut('p3', 'oklch')` (research.md R5, R7).
+  `culori/fn` converters and the chroma bisection into P3 (research.md R5, R7).
   - Fields: `data-model.md` `RootColor.l`, `RootColor.c`, `RootColor.h`, `Step.label` and
     `Step.wide`.
   - Rounding: round `Step.wide` to the precision in R7 at construction time, so the values the
@@ -184,7 +184,7 @@ sRGB and keep the step's L and H. The output should use the nested
 
 - [ ] T025 [US2] Add the `data-model.md` `Step.fallback` computation to `buildSteps` in
   `src/ramp.ts`:
-  - Map the unmapped step with `toGamut('rgb', 'oklch')`, then convert to HSL and round per R7.
+  - Map the unmapped step into sRGB with the chroma bisection, then convert to HSL and round per R7.
   - Achromatic results get hue 0.
   - Satisfies T022 and T024.
 - [ ] T026 [US2] Restructure `renderCss` in `src/css.ts` to the final contracts/css-output.md

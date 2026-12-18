@@ -7,11 +7,10 @@ All Technical Context unknowns are resolved below. Decisions R1–R3 were chosen
 
 - **Decision**: `culori` 4.x (MIT, no transitive dependencies), imported via the tree-shakable
   `culori/fn` entry point, with `@types/culori` as a dev dependency.
-- **Rationale**: It provides hex parsing, OKLab/OKLCH/HSL/P3 conversion, the CSS Color 4 gamut
-  mapping algorithm (`toGamut(dest, 'oklch')`: binary search on chroma using the ΔE-OK
-  just-noticeable difference of 0.02), and nearest-neighbor search (`nearest` +
-  `differenceEuclidean('oklab')`). All of these were verified working on Node 24.5 in a throwaway
-  probe.
+- **Rationale**: It provides hex parsing, OKLab/OKLCH/HSL/P3 conversion, gamut testing
+  (`inGamut`), and nearest-neighbor search (`nearest` + `differenceEuclidean('oklab')`). All of
+  these were verified working on Node 24.5 in a throwaway probe. See R7 for why its `toGamut` is
+  not used.
 - **Alternatives considered**:
   - *colorjs.io*: the most authoritative implementation, but larger, with much more API than
     needed.
@@ -97,11 +96,18 @@ All Technical Context unknowns are resolved below. Decisions R1–R3 were chosen
 
 ## R7. Gamut mapping and output encoding
 
-- **Wide-gamut value**: `toGamut('p3', 'oklch')`, applied to the constructed step, then output as
-  `oklch(L C H)`.
-- **Fallback value**: `toGamut('rgb', 'oklch')`, applied to the same constructed step (not to the
-  P3 result), then converted to HSL. This is the CSS Color 4 approach of keeping L and H and
-  reducing C, and it is never a channel-by-channel clip.
+- **Revised during implementation (2026-12-18)**: culori's `toGamut` follows the CSS Color 4
+  algorithm, which stops once it is within the just-noticeable difference (ΔE-OK 0.02) and then
+  clips the RGB channels. A measurement across 10 saturated and brand roots showed that this final
+  clip shifts lightness by up to 0.017 and hue by up to 10.8°. That breaks SC-003 (lightness within
+  1%, hue within 2°) and SC-004 (same lightness across ramps).
+- **Decision**: map with a plain chroma binary search. Hold L and H fixed and bisect C in
+  [0, C_step] for 30 iterations, using culori's `inGamut(gamut)`. Keep the largest C that is in
+  gamut. L and H are exact by construction, and the same measurement found no channel overshoot.
+  culori is still used for conversion and gamut testing.
+- **Wide-gamut value**: the step mapped into `p3`, then output as `oklch(L C H)`.
+- **Fallback value**: the *unmapped* step mapped into `rgb` (sRGB) by the same search, then
+  converted to HSL. It never goes through the P3 result.
 - **Rounding** (FR-015): OKLCH L and C to 3 decimal places and H to 2. HSL hue and percentages to 1
   decimal place. Rounding OKLCH can push a value past the P3 boundary by up to 0.0005 in C. That
   is well below the just-noticeable difference, so it is accepted.

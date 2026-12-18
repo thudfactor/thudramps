@@ -1,0 +1,30 @@
+{
+  "name": "thudramps",
+  "version": "0.0.0",
+  "description": "Generate OKLCH color ramps with tool-controlled sRGB fallbacks",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "ramp": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "color-name-list": "^14.29.0",
+    "culori": "^4.0.2"
+  },
+  "devDependencies": {
+    "@types/culori": "^4.0.1",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}
