@@ -4,4 +4,4 @@ export type { InputProblem } from './errors.ts';
 export { InputError } from './errors.ts';
 export { parseColorArgs } from './parse.ts';
 export { generateRamps } from './ramp.ts';
-export { renderCss } from './css.ts';
+export { renderCss, renderComparisonCss } from './css.ts';

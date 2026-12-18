@@ -2,10 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as api from '../../src/index.ts';
 
-const { parseColorArgs, generateRamps, renderCss, InputError } = api;
+const { parseColorArgs, generateRamps, renderCss, renderComparisonCss, InputError } = api;
 
 test('index exports exactly the contract runtime surface', () => {
-  assert.deepEqual(Object.keys(api).sort(), ['InputError', 'generateRamps', 'parseColorArgs', 'renderCss']);
+  assert.deepEqual(Object.keys(api).sort(), [
+    'InputError',
+    'generateRamps',
+    'parseColorArgs',
+    'renderComparisonCss',
+    'renderCss',
+  ]);
 });
 
 test('parse → generate → render keeps input order', () => {
@@ -47,4 +53,9 @@ test('SC-002: every fallback across saturated, near-black, near-white and gray r
       assert.ok(isInGamut.rgb({ mode: 'hsl', h, s: s / 100, l: l / 100 }), `${ramp.base} ${label}`);
     }
   }
+});
+
+test('renderComparisonCss output is byte-identical across repeated calls (002 FR-008)', () => {
+  const run = () => renderComparisonCss(generateRamps(parseColorArgs(['5b1414', 'ad722c'])));
+  assert.equal(run(), run());
 });

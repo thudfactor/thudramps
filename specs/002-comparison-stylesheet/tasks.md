@@ -35,7 +35,7 @@ its own.
   - `achromatic.css` from `808080 000000 ffffff`.
 
   Commit them before any other change.
-- [ ] T002 Write `tests/contract/main-regression.test.ts`. For each golden file, run
+- [X] T002 Write `tests/contract/main-regression.test.ts`. For each golden file, run
   `renderCss(generateRamps(parseColorArgs(args)))` and assert the result is byte-identical to the
   file. Also spawn the command line *with* `--compare=<tmp path>` and assert that stdout is still
   byte-identical (SC-003). The library assertion passes now. The command-line assertion fails
@@ -62,7 +62,7 @@ only `-wide` and `-fallback`.
 
 ### Tests for User Story 1 ⚠️ (write first; they must fail)
 
-- [ ] T003 [P] [US1] Write `tests/unit/compare.test.ts` for the module that resolves `--compare`
+- [X] T003 [P] [US1] Write `tests/unit/compare.test.ts` for the module that resolves `--compare`
   (`data-model.md` `CompareRequest.mode`, `CompareRequest.path`; contracts/cli.md).
   - `extractCompare(args)`:
     - no token → `off`;
@@ -77,7 +77,7 @@ only `-wide` and `-fallback`.
     - an explicit path that resolves to the same file as `filename` (e.g. `./a.css` versus
       `a.css`) → the "same path" error;
     - `off` → `undefined`.
-- [ ] T004 [P] [US1] Extend `tests/unit/css.test.ts` with `renderComparisonCss`, checked against
+- [X] T004 [P] [US1] Extend `tests/unit/css.test.ts` with `renderComparisonCss`, checked against
   contracts/comparison-css.md rules 1–6 (interim: `-wide` and `-fallback` only):
   - exactly one `:root`, and no `@media` or `@supports`;
   - the header text (FR-007);
@@ -86,10 +86,10 @@ only `-wide` and `-fallback`.
   - `-wide` and `-fallback` values are identical to the corresponding `renderCss` values for the
     same ramps (FR-006);
   - formatting conventions.
-- [ ] T005 [P] [US1] Update the export assertion in `tests/contract/library-api.test.ts` to the
+- [X] T005 [P] [US1] Update the export assertion in `tests/contract/library-api.test.ts` to the
   set in contracts/library-api.md (adding `renderComparisonCss`). Also add a test that rendering
   is deterministic across repeated calls (FR-008).
-- [ ] T006 [P] [US1] Extend `tests/contract/cli.test.ts` with every case in contracts/cli.md.
+- [X] T006 [P] [US1] Extend `tests/contract/cli.test.ts` with every case in contracts/cli.md.
   Successful runs:
   - **Derived path:** `-f palette.css --compare` writes both files, and the main file is
     byte-identical to running without `--compare`.
@@ -106,15 +106,15 @@ only `-wide` and `-fallback`.
 
 ### Implementation for User Story 1
 
-- [ ] T007 [P] [US1] Implement `src/compare.ts` with `extractCompare`, `deriveComparePath` and
+- [X] T007 [P] [US1] Implement `src/compare.ts` with `extractCompare`, `deriveComparePath` and
   `resolveComparePath`, using `node:path` (research R2, R3; `data-model.md`
   `CompareRequest.mode`, `CompareRequest.path`). Errors are thrown as `InputError` with the exact
   contract messages. Satisfies T003.
-- [ ] T008 [P] [US1] Implement `renderComparisonCss` in `src/css.ts`, reusing `formatOklch` and
+- [X] T008 [P] [US1] Implement `renderComparisonCss` in `src/css.ts`, reusing `formatOklch` and
   `formatHsl` so the values are character-for-character identical (FR-006). Interim: `-wide` and
   `-fallback` only. Satisfies T004.
-- [ ] T009 [US1] Export `renderComparisonCss` from `src/index.ts`. Satisfies T005.
-- [ ] T010 [US1] Wire `--compare` into `src/cli.ts`, in this order:
+- [X] T009 [US1] Export `renderComparisonCss` from `src/index.ts`. Satisfies T005.
+- [X] T010 [US1] Wire `--compare` into `src/cli.ts`, in this order:
   1. Run `extractCompare` before `parseArgs`.
   2. Validate the colors.
   3. Resolve the comparison path. Every input error happens before any write.
@@ -123,9 +123,9 @@ only `-wide` and `-fallback`.
   6. Exit 2 if any write fails.
 
   Satisfies T006 and the command-line half of T002.
-- [ ] T011 [US1] Update the `USAGE` text in `src/cli.ts` with `--compare[=<path>]`, and say there
+- [X] T011 [US1] Update the `USAGE` text in `src/cli.ts` with `--compare[=<path>]`, and say there
   that the path must be attached with `=`.
-- [ ] T012 [US1] Run quickstart.md scenarios 1–6 (expect 2 properties per step in this interim
+- [X] T012 [US1] Run quickstart.md scenarios 1–6 (expect 2 properties per step in this interim
   version).
 
 **Checkpoint**: The MVP works. A comparison sheet with wide and fallback values can be generated
