@@ -20,7 +20,7 @@ ramp --help
   text instead.
 - **stderr**: all diagnostics. That includes errors, the notice when an existing file is
   overwritten, and a summary of which name each color was given (e.g.
-  `#ad722c → hamtaro-brown (auto)`).
+  `ramp: #ad722c → hamtaro-brown (auto)`), using the same `ramp:` prefix as every other diagnostic.
 
 ## Exit codes
 

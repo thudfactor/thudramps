@@ -8,6 +8,7 @@ useMode(modeOklch);
 
 export const toOklch = converter('oklch');
 export const toHsl = converter('hsl');
+export const toOklab = converter('oklab');
 export const isInGamut = { p3: inGamut('p3'), rgb: inGamut('rgb') } as const;
 export type Gamut = keyof typeof isInGamut;
 export const deltaEOK = differenceEuclidean('oklab');

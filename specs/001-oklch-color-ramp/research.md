@@ -82,7 +82,7 @@ All Technical Context unknowns are resolved below. Decisions R1–R3 were chosen
 
 ## R6. Name derivation
 
-- **Slug** (spec FR-011): Unicode NFKD normalization, strip combining marks, lowercase, replace
+- **Slug** (spec FR-011): Unicode NFKD normalization, strip combining marks, lowercase, remove apostrophes (`'` and `’`), replace
   each run of characters outside `[a-z0-9]` with a single `-`, then trim hyphens from the ends.
 - **List filtering** (done once at load): drop entries whose slug is empty or doesn't start with a
   letter (e.g. "100 Mph"). Remove duplicate slugs, keeping the first.

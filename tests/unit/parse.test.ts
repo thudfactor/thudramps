@@ -52,3 +52,33 @@ test('reports every invalid argument, quoting the raw source, and ignores valid 
     ['#GG0000', '#1234567'],
   );
 });
+
+test('a :<name> suffix sets the ramp name', () => {
+  assert.deepEqual(parseColorArgs(['#5b1414:crimson', 'ad722c', '1a6384:deep-sea-2']), [
+    { hex: '#5b1414', name: 'crimson' },
+    { hex: '#ad722c' },
+    { hex: '#1a6384', name: 'deep-sea-2' },
+  ]);
+});
+
+test('rejects invalid names, alongside hex errors in other arguments', () => {
+  const reason = 'name must be lowercase letters, digits and single hyphens, starting with a letter';
+  assert.deepEqual(problemsFor(['5b1414:Crimson', '5b1414:9lives', '5b1414:a--b', '5b1414:-a', 'gggggg']), [
+    { argument: '5b1414:Crimson', reason },
+    { argument: '5b1414:9lives', reason },
+    { argument: '5b1414:a--b', reason },
+    { argument: '5b1414:-a', reason },
+    { argument: 'gggggg', reason: 'not a hex color' },
+  ]);
+});
+
+test('rejects an empty name after the colon', () => {
+  assert.deepEqual(problemsFor(['5b1414:']), [{ argument: '5b1414:', reason: 'name is empty' }]);
+});
+
+test('reports both a bad hex and a bad name in the same argument', () => {
+  assert.deepEqual(
+    problemsFor(['zzz:Bad']).map((p) => p.reason),
+    ['not a hex color', 'name must be lowercase letters, digits and single hyphens, starting with a letter'],
+  );
+});

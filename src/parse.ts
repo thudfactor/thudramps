@@ -1,9 +1,12 @@
 import { InputError, type InputProblem } from './errors.ts';
 import type { ColorInput } from './types.ts';
 
-type HexResult = { hex: string } | { reason: string };
+type Checked<T> = T | { reason: string };
 
-export function normalizeHex(raw: string): HexResult {
+export const NAME_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+const NAME_RULE = 'name must be lowercase letters, digits and single hyphens, starting with a letter';
+
+export function normalizeHex(raw: string): Checked<{ hex: string }> {
   const digits = raw.startsWith('#') ? raw.slice(1) : raw;
   if (!/^[0-9a-f]+$/i.test(digits)) return { reason: 'not a hex color' };
   switch (digits.length) {
@@ -19,13 +22,26 @@ export function normalizeHex(raw: string): HexResult {
   }
 }
 
+export function checkName(name: string): Checked<{ name: string }> {
+  if (name === '') return { reason: 'name is empty' };
+  if (!NAME_PATTERN.test(name)) return { reason: NAME_RULE };
+  return { name };
+}
+
 export function parseColorArgs(args: readonly string[]): ColorInput[] {
   const inputs: ColorInput[] = [];
   const problems: InputProblem[] = [];
   for (const argument of args) {
-    const result = normalizeHex(argument);
-    if ('hex' in result) inputs.push({ hex: result.hex });
-    else problems.push({ argument, reason: result.reason });
+    const separator = argument.indexOf(':');
+    const hexPart = separator === -1 ? argument : argument.slice(0, separator);
+    const hex = normalizeHex(hexPart);
+    const name = separator === -1 ? undefined : checkName(argument.slice(separator + 1));
+
+    if ('reason' in hex) problems.push({ argument, reason: hex.reason });
+    if (name && 'reason' in name) problems.push({ argument, reason: name.reason });
+    if ('hex' in hex && (!name || 'name' in name)) {
+      inputs.push(name ? { hex: hex.hex, name: name.name } : { hex: hex.hex });
+    }
   }
   if (problems.length > 0) throw new InputError(problems);
   return inputs;

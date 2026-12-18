@@ -213,12 +213,12 @@ and 4.
 
 ### Tests for User Story 3 ⚠️ (write first; they must fail)
 
-- [ ] T028 [P] [US3] Extend `tests/unit/parse.test.ts` for the `:<name>` suffix
+- [X] T028 [P] [US3] Extend `tests/unit/parse.test.ts` for the `:<name>` suffix
   (`data-model.md` `ColorArg.name`):
   - `#5b1414:crimson` → name `crimson`.
   - Rejected: `Crimson`, `9lives`, `a--b`, `-a`, and an empty name after `:`. Each is reported
     alongside any hex errors.
-- [ ] T029 [P] [US3] Write `tests/unit/naming.test.ts`:
+- [X] T029 [P] [US3] Write `tests/unit/naming.test.ts`:
   - **Slug** (R6): NFKD, diacritics stripped, non-alphanumeric runs collapsed to `-`, and
     hyphens trimmed from the ends.
   - **List filtering** (`data-model.md` `NamedColor.slug`, `NamedColor.hex`): entries whose slug
@@ -228,29 +228,29 @@ and 4.
     taken gets the lowest free `-2`, `-3`, … suffix.
   - **Duplicate user names** throw `InputError`.
   - **Repeatability**: the same input always gets the same name.
-- [ ] T030 [P] [US3] Extend `tests/contract/cli.test.ts`:
+- [X] T030 [P] [US3] Extend `tests/contract/cli.test.ts`:
   - stderr shows the name summary in the form `#ad722c → <name> (auto|user)`.
   - Duplicate user-supplied names exit 1, and no output is written (quickstart #4).
   - A user-supplied name appears in the property names (quickstart #3).
-- [ ] T031 [P] [US3] Create `tests/fixtures/naming-review.txt` with 20 varied hex colors, one per
+- [X] T031 [P] [US3] Create `tests/fixtures/naming-review.txt` with 20 varied hex colors, one per
   line. Include reds, oranges, yellows, greens, cyans, blues, purples, pinks, browns, 2 grays, a
   near-black and a near-white.
 
 ### Implementation for User Story 3
 
-- [ ] T032 [P] [US3] Add `:<name>` parsing and validation to `src/parse.ts` (`data-model.md`
+- [X] T032 [P] [US3] Add `:<name>` parsing and validation to `src/parse.ts` (`data-model.md`
   `ColorArg.name`). Satisfies T028.
-- [ ] T033 [P] [US3] Implement `src/naming.ts`:
+- [X] T033 [P] [US3] Implement `src/naming.ts`:
   - `slugify`.
   - A lazily built filtered list (`data-model.md` `NamedColor.slug`, `NamedColor.hex`).
   - A nearest-match function built from `culori/fn` `nearest` + `differenceEuclidean('oklab')`.
   - `assignNames`, which handles user-name reservation, automatic suffixes and the error for
     duplicate user names.
   - Satisfies T029.
-- [ ] T034 [US3] Replace the interim `color-<n>` naming in `generateRamps` (`src/ramp.ts`) with
+- [X] T034 [US3] Replace the interim `color-<n>` naming in `generateRamps` (`src/ramp.ts`) with
   `assignNames` (`data-model.md` `Ramp.name`, `Ramp.nameSource`). Update the US1 tests that
   assumed the interim names. Depends on T032 and T033.
-- [ ] T035 [US3] Print the name summary to stderr in `src/cli.ts`. Satisfies T030.
+- [X] T035 [US3] Print the name summary to stderr in `src/cli.ts`. Satisfies T030.
 - [ ] T036 [US3] Carry out the SC-008 naming review (quickstart.md, "Naming review"):
   - Run `ramp $(cat tests/fixtures/naming-review.txt)` and record each name and whether it is
     plausible.

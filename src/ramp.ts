@@ -1,6 +1,7 @@
 import { isInGamut, toHsl, toOklch, type Gamut } from './color.ts';
 import { InputError, type InputProblem } from './errors.ts';
-import { normalizeHex } from './parse.ts';
+import { assignNames } from './naming.ts';
+import { checkName, normalizeHex } from './parse.ts';
 import { STEP_LABELS, LIGHTNESS, CHROMA_TAPER } from './scale.ts';
 import type { ColorInput, Hsl, Oklch, Ramp, Step } from './types.ts';
 
@@ -64,17 +65,20 @@ export function buildSteps(root: RootColor): Step[] {
 
 export function generateRamps(inputs: readonly ColorInput[]): Ramp[] {
   const problems: InputProblem[] = [];
-  const hexes: string[] = [];
+  const normalized: ColorInput[] = [];
   for (const input of inputs) {
-    const result = normalizeHex(input.hex);
-    if ('hex' in result) hexes.push(result.hex);
-    else problems.push({ argument: input.hex, reason: result.reason });
+    const argument = input.name === undefined ? input.hex : `${input.hex}:${input.name}`;
+    const hex = normalizeHex(input.hex);
+    const name = input.name === undefined ? undefined : checkName(input.name);
+    if ('reason' in hex) problems.push({ argument, reason: hex.reason });
+    if (name && 'reason' in name) problems.push({ argument, reason: name.reason });
+    if ('hex' in hex) normalized.push(input.name === undefined ? { hex: hex.hex } : { hex: hex.hex, name: input.name });
   }
   if (problems.length > 0) throw new InputError(problems);
 
-  return hexes.map((hex, i) => ({
-    name: `color-${i + 1}`,
-    nameSource: 'auto',
+  const names = assignNames(normalized);
+  return normalized.map(({ hex }, i) => ({
+    ...names[i]!,
     base: hex,
     steps: buildSteps(analyzeRoot(hex)),
   }));

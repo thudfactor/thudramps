@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 import { existsSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { InputError, generateRamps, parseColorArgs, renderCss } from './index.ts';
+import { InputError, generateRamps, parseColorArgs, renderCss, type Ramp } from './index.ts';
 
-const USAGE = `Usage: ramp <color> [<color> ...] [--filename <path>]
+const USAGE = `Usage: ramp <color>[:<name>] [<color>[:<name>] ...] [--filename <path>]
 
 Generate OKLCH color ramps with sRGB fallbacks as CSS custom properties.
 
 Arguments:
   <color>                Hex color: #rgb, #rrggbb, rgb or rrggbb
+  :<name>                Optional ramp name (lowercase letters, digits, hyphens).
+                         Unnamed colors get the nearest name from a color list.
 
 Options:
   -f, --filename <path>  Write CSS to <path> instead of stdout
@@ -47,13 +49,17 @@ function main() {
   }
   if (positionals.length === 0) fail('ramp: no colors given', EXIT_INPUT);
 
-  let css: string;
+  let ramps: Ramp[];
   try {
-    css = renderCss(generateRamps(parseColorArgs(positionals)));
+    ramps = generateRamps(parseColorArgs(positionals));
   } catch (error) {
     if (error instanceof InputError) fail(error.message, EXIT_INPUT);
     throw error;
   }
+  for (const { base, name, nameSource } of ramps) {
+    process.stderr.write(`ramp: ${base} → ${name} (${nameSource})\n`);
+  }
+  const css = renderCss(ramps);
 
   const { filename } = values;
   if (filename === undefined) {
