@@ -28,7 +28,7 @@ its own.
 
 **Purpose**: lock in the 0.1.0 main output before touching any code (research R5, FR-002).
 
-- [ ] T001 Capture golden files in `tests/fixtures/main-0.1.0/` using the current, unmodified
+- [X] T001 Capture golden files in `tests/fixtures/main-0.1.0/` using the current, unmodified
   `node src/cli.ts`:
   - `named.css` from `'#5b1414:oxblood' ad722c 1a6384`;
   - `vivid.css` from `00ff00 ff0000 0000ff`;
