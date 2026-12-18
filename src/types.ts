@@ -16,6 +16,7 @@ export interface Step {
   label: StepLabel;
   wide: Oklch;
   fallback: Hsl;
+  clipped: Hsl;
 }
 
 export interface Ramp {

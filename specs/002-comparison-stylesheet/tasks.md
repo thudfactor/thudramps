@@ -144,30 +144,32 @@ should have matching values.
 
 ### Tests for User Story 2 ⚠️ (write first; they must fail)
 
-- [ ] T013 [P] [US2] Extend `tests/unit/ramp.test.ts` for `data-model.md` `Step.clipped`:
+- [X] T013 [P] [US2] Extend `tests/unit/ramp.test.ts` for `data-model.md` `Step.clipped`:
   - **Definition:** for every step of every root in the 001 test sets, it equals
     `round(hsl(clampRgb(rounded wide)))` (research R1).
   - **Steps already inside sRGB:** within ΔE-OK 0.002 of the fallback.
-  - **SC-004:** for each of `#ff0000`, `#00ff00`, `#0000ff`, `#ffff00`, `#00ffff` and `#ff00ff`, at
-    least one step has ΔE-OK ≥ 0.02 between `clipped` and `fallback`.
+  - ~~**SC-004:** for each of `#ff0000`, `#00ff00`, `#0000ff`, `#ffff00`, `#00ffff` and `#ff00ff`,
+    at least one step has ΔE-OK ≥ 0.02 between `clipped` and `fallback`.~~ Removed: SC-004 was
+    revised to a correctness criterion (research R6). It is covered by the definition and
+    in-sRGB-equality checks above, plus a red-specific check that the comparison is not trivial.
   - **Achromatic roots:** hue 0 and saturation 0.
   - **Rounding:** 1 decimal place, with hue in [0, 360).
-- [ ] T014 [P] [US2] Extend `tests/unit/css.test.ts`: in the comparison sheet, each step lists
+- [X] T014 [P] [US2] Extend `tests/unit/css.test.ts`: in the comparison sheet, each step lists
   `-wide`, `-fallback`, `-clipped` in that order, and `-clipped` uses the `hsl()` format
   (contracts/comparison-css.md rules 2 and 4). Update the interim two-property assertions from T004.
-- [ ] T015 [P] [US2] Extend `tests/contract/library-api.test.ts`: every step returned by
+- [X] T015 [P] [US2] Extend `tests/contract/library-api.test.ts`: every step returned by
   `generateRamps` has a `clipped` value. Update the property count in the T006 comparison-file
   test to 3 per step.
 
 ### Implementation for User Story 2
 
-- [ ] T016 [P] [US2] Add `clipped: Hsl` to `Step` in `src/types.ts`. Add a clip helper to
+- [X] T016 [P] [US2] Add `clipped: Hsl` to `Step` in `src/types.ts`. Add a clip helper to
   `src/color.ts` built on culori's `clampRgb` (research R1).
-- [ ] T017 [US2] Compute `data-model.md` `Step.clipped` in `buildSteps` (`src/ramp.ts`). Start
+- [X] T017 [US2] Compute `data-model.md` `Step.clipped` in `buildSteps` (`src/ramp.ts`). Start
   from the rounded `wide` value, and reuse the fallback's HSL rounding and achromatic handling.
   Depends on T016. Satisfies T013 and T015.
-- [ ] T018 [US2] Add `-clipped` to `renderComparisonCss` in `src/css.ts`. Satisfies T014.
-- [ ] T019 [US2] Run quickstart.md scenario 7 (check the numbers, and on a P3 display if one is
+- [X] T018 [US2] Add `-clipped` to `renderComparisonCss` in `src/css.ts`. Satisfies T014.
+- [X] T019 [US2] Run quickstart.md scenario 7 (check the numbers, and on a P3 display if one is
   available) and scenario 8 (the Chromium parse check plus the sRGB and P3 emulation check).
 
 **Checkpoint**: Both stories work. The comparison sheet matches its contract in full.

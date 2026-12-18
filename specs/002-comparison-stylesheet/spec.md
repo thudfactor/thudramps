@@ -62,8 +62,9 @@ the job to the browser.
 alternative", which is the case for this tool existing. It builds on Story 1.
 
 **Independent Test**: Generate the comparison sheet for a vivid color whose steps fall outside
-sRGB, such as `00ff00`. For those steps, the clipped value should differ from the fallback. For
-steps already inside sRGB, all three values should match.
+sRGB, such as `ff0000`. Each clipped value should equal the per-channel clip of its wide value.
+Where wide values lie well outside sRGB, the clipped value should visibly differ from the
+fallback. For steps already inside sRGB, the clipped value and the fallback should match.
 
 **Acceptance Scenarios**:
 
@@ -167,10 +168,12 @@ steps already inside sRGB, all three values should match.
   for the same arguments.
 - **SC-003**: The main stylesheet's output is byte-identical before and after this feature, across
   the existing test fixtures.
-- **SC-004**: for a vivid test set (sRGB and P3
-  primaries and secondaries), at least one step per color shows a measurable difference between
-  `-clipped` and `-fallback` (ΔE-OK ≥ 0.02, i.e. a just-noticeable difference). For steps already
-  inside sRGB, the difference is 0 (within rounding).
+- **SC-004** *(revised 2026-12-18 during implementation; see research R6)*: for 100% of steps,
+  `-clipped` equals the per-channel sRGB clip of the shipped `-wide` value after rounding. For
+  every step whose `-wide` value is already inside sRGB, `-clipped` equals `-fallback` within
+  rounding (ΔE-OK < 0.002). The *size* of the clipped-versus-fallback gap is a measured finding,
+  not a requirement. It ranges from imperceptible (steps just outside sRGB) to clearly visible
+  (P3 reds and magentas).
 - **SC-005**: The comparison stylesheet loads in current major browsers with zero CSS parse errors.
 - **SC-006**: A single command produces both stylesheets. Every path-related mistake (missing name
   to derive from, same path twice) is reported before any file is written.

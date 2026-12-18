@@ -59,3 +59,13 @@ test('renderComparisonCss output is byte-identical across repeated calls (002 FR
   const run = () => renderComparisonCss(generateRamps(parseColorArgs(['5b1414', 'ad722c'])));
   assert.equal(run(), run());
 });
+
+test('every step returned by generateRamps carries a clipped value (002 FR-009)', () => {
+  for (const ramp of generateRamps(parseColorArgs(['00ff00', '5b1414', '808080']))) {
+    for (const step of ramp.steps) {
+      assert.equal(typeof step.clipped.h, 'number');
+      assert.equal(typeof step.clipped.s, 'number');
+      assert.equal(typeof step.clipped.l, 'number');
+    }
+  }
+});

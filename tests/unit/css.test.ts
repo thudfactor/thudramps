@@ -12,6 +12,7 @@ const ramp = (name: string, base: string): Ramp => ({
     label,
     wide: { l: 0.97 - i * 0.07, c: 0.1, h: 25.3 },
     fallback: { h: 6.6, s: 52.4, l: 96.1 - i * 8 },
+    clipped: { h: 4.2, s: 61.0, l: 95.0 - i * 8 },
   })),
 });
 
@@ -83,10 +84,10 @@ test('comparison: header, then exactly one unconditional :root', () => {
   assert.ok(!css.includes('\r'));
 });
 
-test('comparison: per step -wide then -fallback, ramps in order, no -base', () => {
+test('comparison: per step -wide, -fallback, -clipped; ramps in order; no -base', () => {
   const css = renderComparisonCss([ramp('color-1', '#5b1414'), ramp('color-2', '#ad722c')]);
   const expected = ['color-1', 'color-2'].flatMap((name) =>
-    STEP_LABELS.flatMap((l) => [`--${name}-${l}-wide`, `--${name}-${l}-fallback`]),
+    STEP_LABELS.flatMap((l) => [`--${name}-${l}-wide`, `--${name}-${l}-fallback`, `--${name}-${l}-clipped`]),
   );
   assert.deepEqual(propertyNames(css), expected);
   assert.match(css, /\n\n {2}--color-2-50-wide:/);
@@ -108,3 +109,8 @@ test('comparison: values are character-for-character identical to the main sheet
 });
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+test('comparison: -clipped uses the fallback hsl() format', () => {
+  const css = renderComparisonCss([ramp('color-1', '#5b1414')]);
+  assert.match(css, /\n {2}--color-1-50-clipped: hsl\(4\.2, 61\.0%, 95\.0%\);\n/);
+});

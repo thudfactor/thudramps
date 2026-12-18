@@ -1,4 +1,5 @@
-import { isInGamut, toHsl, toOklch, type Gamut } from './color.ts';
+import type { Color } from 'culori/fn';
+import { clipToSrgb, isInGamut, toHsl, toOklch, type Gamut } from './color.ts';
 import { InputError, type InputProblem } from './errors.ts';
 import { assignNames } from './naming.ts';
 import { checkName, normalizeHex } from './parse.ts';
@@ -44,9 +45,8 @@ function wideValue(root: RootColor, l: number, c: number): Oklch {
 
 const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
 
-function fallbackValue(root: RootColor, l: number, c: number): Hsl {
-  const chroma = root.h === undefined ? 0 : fitChroma(l, c, root.h, 'rgb');
-  const hsl = toHsl({ mode: 'oklch', l, c: chroma, h: root.h });
+function roundedHsl(color: Color): Hsl {
+  const hsl = toHsl(color);
   const s = round(clampPercent(hsl.s * 100), 1);
   return {
     h: s === 0 || hsl.h === undefined ? 0 : round(hsl.h, 1) % 360,
@@ -55,11 +55,21 @@ function fallbackValue(root: RootColor, l: number, c: number): Hsl {
   };
 }
 
+function fallbackValue(root: RootColor, l: number, c: number): Hsl {
+  const chroma = root.h === undefined ? 0 : fitChroma(l, c, root.h, 'rgb');
+  return roundedHsl({ mode: 'oklch', l, c: chroma, h: root.h });
+}
+
+function clippedValue(wide: Oklch): Hsl {
+  return roundedHsl(clipToSrgb({ mode: 'oklch', ...wide }));
+}
+
 export function buildSteps(root: RootColor): Step[] {
   return STEP_LABELS.map((label) => {
     const l = LIGHTNESS[label];
     const c = root.c * CHROMA_TAPER[label];
-    return { label, wide: wideValue(root, l, c), fallback: fallbackValue(root, l, c) };
+    const wide = wideValue(root, l, c);
+    return { label, wide, fallback: fallbackValue(root, l, c), clipped: clippedValue(wide) };
   });
 }
 

@@ -63,3 +63,33 @@ decisions, which the user approved in plan review on 2026-12-18.
   - `#5b1414:oxblood ad722c 1a6384` (with names);
   - `00ff00 ff0000 0000ff` (vivid);
   - `808080 000000 ffffff` (achromatic).
+
+## R6. How large the clipped-versus-fallback gap really is (finding)
+
+- **Context**: the original SC-004 required a visible gap (ΔE-OK ≥ 0.02) for every vivid primary
+  and secondary. Implementation showed this is false. The user chose to restate the criterion as
+  correctness plus measured findings (2026-12-18).
+- **Why the gaps are small**: `-clipped` starts from the shipped value, which is already limited to
+  P3 (R1). For most hues P3 extends only a little beyond sRGB at a fixed lightness, so clipping from
+  the P3 edge changes little. The error is almost entirely in lightness, and the hue moves under 1°.
+- **Largest gap per vivid root**:
+
+  | Root | Step | ΔE-OK | ΔL | Δh |
+  |------|------|-------|----|----|
+  | `#ff0000` | 400 | 0.047 | −0.035 | 0.1° |
+  | `#ff00ff` | 300 | 0.029 | −0.016 | 0.9° |
+  | `#00ffff` | 500 | 0.017 | +0.017 | 0.8° |
+  | `#00ff00` | 400 | 0.012 | +0.011 | 0.0° |
+  | `#0000ff` | 600 | 0.011 | −0.009 | 0.2° |
+  | `#ffff00` | 400 | 0.003 | +0.002 | 0.5° |
+
+- **Across 14 roots** (the vivid set plus brand and mid-tone colors), 97 steps have wide values
+  outside sRGB:
+  - 15 differ by less than HSL rounding noise (ΔE-OK < 0.002). These steps are only just outside
+    the gamut, where clipping and chroma reduction land on almost the same color.
+  - 74 fall between 0.002 and 0.02.
+  - 8 are at or above the just-noticeable difference of 0.02.
+- **Implication**: for P3-limited output, the main thing browser clipping gets wrong is lightness,
+  concentrated in reds and magentas. 001's fixed-lightness mapping still matters most there. A
+  "no gamut mapping at all" comparison would show larger gaps; it was rejected in R1 because it
+  wouldn't show what the shipped file does.

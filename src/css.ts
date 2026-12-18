@@ -56,7 +56,11 @@ export function renderCss(ramps: readonly Ramp[]): string {
 function comparisonDeclarations(ramp: Ramp): string[] {
   return ramp.steps.flatMap((step) => {
     const property = `  --${ramp.name}-${step.label}`;
-    return [`${property}-wide: ${formatOklch(step.wide)};`, `${property}-fallback: ${formatHsl(step.fallback)};`];
+    return [
+      `${property}-wide: ${formatOklch(step.wide)};`,
+      `${property}-fallback: ${formatHsl(step.fallback)};`,
+      `${property}-clipped: ${formatHsl(step.clipped)};`,
+    ];
   });
 }
 

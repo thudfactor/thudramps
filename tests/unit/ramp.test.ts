@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { converter } from 'culori/fn';
 import { analyzeRoot, buildSteps, fitChroma } from '../../src/ramp.ts';
 import { deltaEOK, isInGamut, toOklch } from '../../src/color.ts';
 import { STEP_LABELS, LIGHTNESS, CHROMA_TAPER } from '../../src/scale.ts';
@@ -146,5 +147,50 @@ test('fallback values are rounded to 1 decimal place, hue in [0, 360)', () => {
   for (const step of buildSteps(analyzeRoot('#ad722c'))) {
     for (const v of [step.fallback.h, step.fallback.s, step.fallback.l]) assert.equal(v, Number(v.toFixed(1)));
     assert.ok(step.fallback.h >= 0 && step.fallback.h < 360);
+  }
+});
+
+const toRgb = converter('rgb');
+const toHslColor = converter('hsl');
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const r1 = (v: number) => Number(v.toFixed(1));
+
+const expectedClip = (wide: { l: number; c: number; h: number }) => {
+  const rgb = toRgb({ mode: 'oklch', ...wide })!;
+  const hsl = toHslColor({ mode: 'rgb', r: clamp01(rgb.r), g: clamp01(rgb.g), b: clamp01(rgb.b) })!;
+  const s = r1(clamp01(hsl.s) * 100);
+  return { h: s === 0 || hsl.h === undefined ? 0 : r1(hsl.h) % 360, s, l: r1(clamp01(hsl.l) * 100) };
+};
+
+test('clipped is the per-channel sRGB clamp of the rounded wide value', () => {
+  for (const hex of [...ROOTS, ...GRAYS]) {
+    for (const step of buildSteps(analyzeRoot(hex))) {
+      assert.deepEqual(step.clipped, expectedClip(step.wide), `${hex} ${step.label}`);
+    }
+  }
+});
+
+test('clipped matches the fallback (within rounding) where wide is already in sRGB', () => {
+  for (const hex of ROOTS) {
+    for (const step of buildSteps(analyzeRoot(hex))) {
+      if (!isInGamut.rgb({ mode: 'oklch', ...step.wide })) continue;
+      assert.ok(deltaEOK(hslToOklch(step.clipped), hslToOklch(step.fallback)) < 0.002, `${hex} ${step.label}`);
+    }
+  }
+});
+
+test('the comparison is not trivial: P3 red shows a visible clipping gap (research R6)', () => {
+  const worst = Math.max(
+    ...buildSteps(analyzeRoot('#ff0000')).map((s) => deltaEOK(hslToOklch(s.clipped), hslToOklch(s.fallback))),
+  );
+  assert.ok(worst >= 0.02, `max ΔE-OK ${worst.toFixed(4)}`);
+});
+
+test('clipped values for achromatic roots have hue 0 and saturation 0', () => {
+  for (const hex of GRAYS) {
+    for (const step of buildSteps(analyzeRoot(hex))) {
+      assert.equal(step.clipped.h, 0, `${hex} ${step.label}`);
+      assert.equal(step.clipped.s, 0, `${hex} ${step.label}`);
+    }
   }
 });

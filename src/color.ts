@@ -1,4 +1,4 @@
-import { converter, differenceEuclidean, inGamut, modeHsl, modeOklab, modeOklch, modeP3, modeRgb, useMode } from 'culori/fn';
+import { clampRgb, converter, differenceEuclidean, inGamut, modeHsl, modeOklab, modeOklch, modeP3, modeRgb, useMode } from 'culori/fn';
 
 useMode(modeRgb);
 useMode(modeP3);
@@ -12,3 +12,4 @@ export const toOklab = converter('oklab');
 export const isInGamut = { p3: inGamut('p3'), rgb: inGamut('rgb') } as const;
 export type Gamut = keyof typeof isInGamut;
 export const deltaEOK = differenceEuclidean('oklab');
+export const clipToSrgb = clampRgb;

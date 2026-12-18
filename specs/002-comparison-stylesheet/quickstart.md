@@ -13,6 +13,6 @@ The prerequisites are the same as [001 quickstart](../001-oklch-color-ramp/quick
 | 4 | `ramp 5b1414 -f a.css --compare=./a.css` | Exit 1: "same path as --filename", and nothing is written. | FR-001a |
 | 5 | `ramp 5b1414 -f out/brand.v2.css --compare` | Writes `out/brand.v2.compare.css`. | FR-001 derivation |
 | 6 | For each `-wide` and `-fallback` in #1's comparison file, find the same step in `palette.css` | The values are identical. | FR-006, SC-002 |
-| 7 | `ramp 00ff00 -f g.css --compare`, then view the three swatches per step on a P3 display | `-clipped` looks visibly different from `-fallback` in the middle steps: a hue shift toward pure green, and lighter. In the light steps they match. | US2, SC-004 |
+| 7 | `ramp ff0000 -f r.css --compare`, then view the three swatches per step on a P3 display | Around step 400, `-clipped` looks visibly darker than `-fallback`, with nearly the same hue. Other hues show smaller gaps (research R6). | US2, SC-004 |
 | 8 | Load #1's comparison file in Chromium with sRGB and then P3 emulation | Every property resolves to the same value in both modes, and all declarations parse. | FR-004, SC-005 |
 | 9 | Run 001's quickstart #7 (determinism) and the golden-file regression test | Byte-identical to 0.1.0. | FR-002, SC-003 |

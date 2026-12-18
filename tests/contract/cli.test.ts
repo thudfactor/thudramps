@@ -123,7 +123,7 @@ test('--compare derives the path from -f and leaves the main file unchanged', (t
   assert.equal(r.stdout, '');
   assert.equal(readFileSync(join(dir, 'palette.css'), 'utf8'), readFileSync(join(dir, 'plain.css'), 'utf8'));
   const comparison = readFileSync(join(dir, 'palette.compare.css'), 'utf8');
-  assert.equal(comparison.match(COMPARE_PROPERTY)?.length, 2 * 11 * 2);
+  assert.equal(comparison.match(COMPARE_PROPERTY)?.length, 2 * 11 * 3);
 });
 
 test('--compare=<path> works with CSS on stdout', (t) => {
