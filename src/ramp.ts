@@ -1,8 +1,8 @@
-import { isInGamut, toOklch, type Gamut } from './color.ts';
+import { isInGamut, toHsl, toOklch, type Gamut } from './color.ts';
 import { InputError, type InputProblem } from './errors.ts';
 import { normalizeHex } from './parse.ts';
 import { STEP_LABELS, LIGHTNESS, CHROMA_TAPER } from './scale.ts';
-import type { ColorInput, Oklch, Ramp, Step } from './types.ts';
+import type { ColorInput, Hsl, Oklch, Ramp, Step } from './types.ts';
 
 export interface RootColor {
   hex: string;
@@ -41,11 +41,24 @@ function wideValue(root: RootColor, l: number, c: number): Oklch {
   return { l, c: floorTo(fitChroma(l, c, root.h, 'p3'), 3), h: roundHue(root.h) };
 }
 
+const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
+
+function fallbackValue(root: RootColor, l: number, c: number): Hsl {
+  const chroma = root.h === undefined ? 0 : fitChroma(l, c, root.h, 'rgb');
+  const hsl = toHsl({ mode: 'oklch', l, c: chroma, h: root.h });
+  const s = round(clampPercent(hsl.s * 100), 1);
+  return {
+    h: s === 0 || hsl.h === undefined ? 0 : round(hsl.h, 1) % 360,
+    s,
+    l: round(clampPercent(hsl.l * 100), 1),
+  };
+}
+
 export function buildSteps(root: RootColor): Step[] {
   return STEP_LABELS.map((label) => {
     const l = LIGHTNESS[label];
     const c = root.c * CHROMA_TAPER[label];
-    return { label, wide: wideValue(root, l, c) };
+    return { label, wide: wideValue(root, l, c), fallback: fallbackValue(root, l, c) };
   });
 }
 

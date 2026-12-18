@@ -27,7 +27,7 @@ Both must pass before merge (constitution, Development Workflow).
 | 6 | `ramp 808080` | A gray ramp, with every OKLCH chroma at `0.000`. | Edge cases |
 | 7 | Run #1 twice and compare the results with `cmp` | The files are identical. | FR-014, SC-006 |
 | 8 | `ramp 00ff00 -f g.css`, then open the file in a browser on a P3 display and on an sRGB display (or emulate the color gamut in DevTools) | P3 shows the `oklch()` values and sRGB shows the `hsl()` fallbacks. The light steps look desaturated, not hue-shifted. | US2, FR-013 |
-| 9 | Paste the output of #1 into the W3C CSS Validator | 0 errors. | SC-001 |
+| 9 | Load the output of #1 in a browser and count the declarations in the CSSOM (or paste it into the W3C CSS Validator) | Every declaration in the source is parsed, with 0 errors. | SC-001 |
 | 10 | `time ramp` with 10 colors | Under 1 s. | SC-005 |
 
 ## Naming review (SC-008)

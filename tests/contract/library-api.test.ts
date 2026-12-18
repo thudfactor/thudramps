@@ -37,3 +37,14 @@ test('steps share lightness across ramps (SC-004)', () => {
     b!.steps.map((s) => s.wide.l),
   );
 });
+
+test('SC-002: every fallback across saturated, near-black, near-white and gray roots is inside sRGB', async () => {
+  const { isInGamut } = await import('../../src/color.ts');
+  const sweep = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#00ffff', '#ff00ff', '#050505', '#fafafa', '#808080', '#5b1414'];
+  for (const ramp of generateRamps(sweep.map((hex) => ({ hex })))) {
+    for (const { label, fallback } of ramp.steps) {
+      const { h, s, l } = fallback;
+      assert.ok(isInGamut.rgb({ mode: 'hsl', h, s: s / 100, l: l / 100 }), `${ramp.base} ${label}`);
+    }
+  }
+});

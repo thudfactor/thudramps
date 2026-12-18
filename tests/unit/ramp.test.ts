@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeRoot, buildSteps } from '../../src/ramp.ts';
-import { isInGamut, toOklch } from '../../src/color.ts';
+import { analyzeRoot, buildSteps, fitChroma } from '../../src/ramp.ts';
+import { deltaEOK, isInGamut, toOklch } from '../../src/color.ts';
 import { STEP_LABELS, LIGHTNESS, CHROMA_TAPER } from '../../src/scale.ts';
 
 const oklch = toOklch;
@@ -76,5 +76,75 @@ test('achromatic roots give C = 0 and H = 0 at every step', () => {
       assert.equal(step.wide.c, 0, `${hex} ${step.label}`);
       assert.equal(step.wide.h, 0, `${hex} ${step.label}`);
     }
+  }
+});
+
+const hslToOklch = ({ h, s, l }: { h: number; s: number; l: number }) =>
+  toOklch({ mode: 'hsl', h, s: s / 100, l: l / 100 })!;
+
+const hueDistance = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+
+test('every fallback is inside sRGB', () => {
+  for (const hex of [...ROOTS, ...GRAYS]) {
+    for (const step of buildSteps(analyzeRoot(hex))) {
+      const { h, s, l } = step.fallback;
+      assert.ok(isInGamut.rgb({ mode: 'hsl', h, s: s / 100, l: l / 100 }), `${hex} ${step.label}`);
+    }
+  }
+});
+
+test('fallback keeps the step lightness within 1% (SC-003)', () => {
+  for (const hex of [...ROOTS, ...GRAYS]) {
+    for (const step of buildSteps(analyzeRoot(hex))) {
+      const back = hslToOklch(step.fallback);
+      assert.ok(Math.abs(back.l - step.wide.l) <= 0.01, `${hex} ${step.label}: ${back.l} vs ${step.wide.l}`);
+    }
+  }
+});
+
+test('fallback keeps the root hue within 2° wherever hue is perceptible (SC-003)', () => {
+  for (const hex of ROOTS) {
+    const root = analyzeRoot(hex);
+    for (const step of buildSteps(root)) {
+      const back = hslToOklch(step.fallback);
+      if (back.c < 0.03) continue;
+      assert.ok(hueDistance(back.h!, root.h!) <= 2, `${hex} ${step.label}: ${back.h} vs ${root.h}`);
+    }
+  }
+});
+
+test('fallback is within an imperceptible ΔE-OK of the exact sRGB-mapped step', () => {
+  for (const hex of ROOTS) {
+    const root = analyzeRoot(hex);
+    for (const step of buildSteps(root)) {
+      const l = LIGHTNESS[step.label];
+      const c = fitChroma(l, root.c * CHROMA_TAPER[step.label], root.h!, 'rgb');
+      assert.ok(deltaEOK({ mode: 'oklch', l, c, h: root.h }, hslToOklch(step.fallback)) < 0.002, `${hex} ${step.label}`);
+    }
+  }
+});
+
+test('fallback equals the unmapped step (within rounding) when it is already in sRGB', () => {
+  const root = analyzeRoot('#1a6384');
+  for (const step of buildSteps(root)) {
+    const unmapped = { mode: 'oklch' as const, l: LIGHTNESS[step.label], c: root.c * CHROMA_TAPER[step.label], h: root.h };
+    if (!isInGamut.rgb(unmapped)) continue;
+    assert.ok(deltaEOK(unmapped, hslToOklch(step.fallback)) < 0.002, `${step.label}`);
+  }
+});
+
+test('fallbacks for achromatic roots have hue 0 and saturation 0', () => {
+  for (const hex of GRAYS) {
+    for (const step of buildSteps(analyzeRoot(hex))) {
+      assert.equal(step.fallback.h, 0, `${hex} ${step.label}`);
+      assert.equal(step.fallback.s, 0, `${hex} ${step.label}`);
+    }
+  }
+});
+
+test('fallback values are rounded to 1 decimal place, hue in [0, 360)', () => {
+  for (const step of buildSteps(analyzeRoot('#ad722c'))) {
+    for (const v of [step.fallback.h, step.fallback.s, step.fallback.l]) assert.equal(v, Number(v.toFixed(1)));
+    assert.ok(step.fallback.h >= 0 && step.fallback.h < 360);
   }
 });
