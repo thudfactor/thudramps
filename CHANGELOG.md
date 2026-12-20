@@ -5,6 +5,34 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The public API includes the library exports, the
 `ramp` command-line interface, and the generated CSS custom property names.
 
+## [0.3.0] - 2026-12-19
+
+### Changed
+
+- **Breaking — main stylesheet structure.** `oklch()` is now every step's default value. The
+  tool's `hsl()` fallback is used only where it's needed:
+  - `@supports not (color: oklch(0 0 0))` gives every step its `hsl()` fallback, for browsers
+    without OKLCH.
+  - `@media not all and (color-gamut: p3)` gives an `hsl()` override only to steps where browser
+    clipping on an sRGB display would visibly shift lightness (|ΔL| > 0.0075 in OKLab) or hue
+    (chroma-weighted |ΔH| > 0.025). The block is left out when no step needs one.
+- The `oklch()`, `hsl()` and `-base` values themselves are unchanged.
+
+### Added
+
+- Library: a `spot` field on each `Step`, which is `true` when the step gets an override on sRGB
+  displays.
+- Comparison stylesheet: `--<name>-<step>-spot: 1` on those steps, and a header line explaining
+  it.
+
+### Migration
+
+- **Plain `var()` use**: nothing to do.
+- **CSS that targeted the old `@media (color-gamut: p3)` block** or relied on `hsl()` being the
+  unconditional value: target the new blocks instead.
+- **Code that builds `Step` objects by hand** rather than through `generateRamps`: it must now
+  supply `spot`.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added

@@ -1,8 +1,8 @@
 # thudramps
 
 Generate perceptually even color ramps in OKLCH from hex colors. The output is CSS custom
-properties, with sRGB fallbacks that this tool maps itself instead of leaving them to the browser's
-clipping.
+properties. Where the browser's own clipping on an sRGB display would visibly shift a color, the
+tool supplies its own sRGB fallback.
 
 ```sh
 ramp '#5b1414:oxblood' ad722c 1a6384 --filename starfleet.css
@@ -67,48 +67,63 @@ exact input color:
 
 ```css
 :root {
-  --oxblood-50: hsl(6.2, 100.0%, 97.1%);
-  /* … */
-  --oxblood-950: hsl(3.8, 46.2%, 12.7%);
-  --oxblood-base: #5b1414;
+  --red-50: oklch(0.970 0.019 29.23);
+  /* … every step … */
+  --red-base: #ff0000;
 }
 
-@media (color-gamut: p3) {
-  @supports (color: oklch(0 0 0)) {
-    :root {
-      --oxblood-50: oklch(0.970 0.015 25.34);
-      /* … */
-    }
+@supports not (color: oklch(0 0 0)) {
+  :root {
+    --red-50: hsl(8.8, 100.0%, 96.9%);
+    /* … every step … */
+  }
+}
+
+@media not all and (color-gamut: p3) {
+  :root {
+    --red-300: hsl(7.8, 100.0%, 77.6%);
+    --red-400: hsl(6.1, 100.0%, 66.3%);
   }
 }
 ```
 
-Use them like any custom property: `background: var(--oxblood-500);`.
+Use them like any custom property: `background: var(--red-500);`.
 
 ### How the values are built
 
 - **Fixed lightness**: a given step has the same OKLCH lightness in every ramp, so `-500` means
   the same lightness whatever the hue. The input color sets only the hue and the chroma.
-- **Gamut mapping**: the wide-gamut value is limited to Display P3, and the fallback to sRGB. Both
-  are found by reducing chroma while holding lightness and hue exactly fixed. The browser never
-  has to clip anything, so hue and lightness never shift.
-- **Why both a `@media` and a `@supports` check**: a custom property accepts any value, even one
-  the browser can't use. Without `@supports`, a browser that doesn't support OKLCH would store the
-  `oklch()` value, and every `var()` using it would break. The `color-gamut` query matches P3 *or
-  wider* displays (Rec. 2020 included), so standard displays keep the tool-mapped fallback.
+- **Gamut mapping**: the `oklch()` value is limited to Display P3, and the `hsl()` fallback to
+  sRGB. Both are found by reducing chroma while holding lightness and hue exactly fixed.
+- **Default**: every step is its `oklch()` value. A P3-or-wider display shows it exactly. A step
+  that's already inside sRGB shows exactly everywhere.
+- **Spot fallbacks**: on a display narrower than P3, the browser clips an out-of-sRGB color. That
+  usually looks fine, so the tool leaves it alone. Only where clipping would visibly shift
+  lightness or hue does a step get an `hsl()` override in the `@media` block.
+  - **The test**: in OKLab, a lightness shift |ΔL| above 0.0075, or a chroma-weighted hue shift
+    |ΔH| above 0.025. Lightness is judged strictly because a step's fixed lightness is the
+    point of the ramp. Small hue shifts are tolerated, because the fallback would cost more in
+    lost chroma. Chroma loss doesn't count on its own, because no sRGB value can avoid it.
+  - **Left out when not needed**: the block is omitted when no step needs an override.
+- **Browsers without OKLCH**: a custom property accepts any value, even one the browser can't use,
+  and every `var()` reading an unusable value breaks. The `@supports not` block gives those browsers
+  the `hsl()` fallback for every step.
+- **Why `not all and (…)`**: this form means the same as `not (…)`, but it also parses in browsers
+  that only understand the older Media Queries Level 3 grammar.
 
 ## Comparison stylesheet
 
 The main stylesheet chooses a single value per step depending on the display, so a page can never
 show the wide-gamut color and its fallback together. `--compare` writes a second, reference-only
-stylesheet. It declares three properties per step unconditionally, so you can view them side by
-side, for example in a Storybook story:
+stylesheet. It declares three or four properties per step unconditionally, so you can view them
+side by side, for example in a Storybook story:
 
 | Property | What it is |
 |----------|------------|
 | `--<name>-<step>-wide` | The `oklch()` value from the main stylesheet. |
 | `--<name>-<step>-fallback` | The `hsl()` fallback from the main stylesheet. |
 | `--<name>-<step>-clipped` | What a browser on an sRGB display would show for `-wide`: each RGB channel clamped separately, with no gamut mapping. |
+| `--<name>-<step>-spot` | `1`, declared only on steps that get a spot fallback in the main stylesheet. Test for it with `@container style(--red-400-spot: 1)` or `getComputedStyle`. |
 
 ```sh
 ramp 5b1414:oxblood ad722c -f palette.css --compare   # → palette.compare.css
@@ -134,7 +149,7 @@ ramp 5b1414:oxblood --compare=review/oxblood.css      # main CSS to stdout
 shows the real color. `-clipped` is already inside sRGB, so it shows the clipping result on any
 display. Expect the biggest gaps between `-clipped` and `-fallback` in vivid reds and magentas,
 where clipping mostly gets lightness wrong. For many hues the gap is small, because the wide values
-are already limited to P3.
+are already limited to P3. Steps marked `-spot` are the ones where that gap crosses the threshold.
 
 ## Library
 
@@ -146,7 +161,7 @@ const inputs = parseColorArgs(['#5b1414:oxblood', 'ad722c']);
 
 const ramps = generateRamps(inputs);
 // → [{ name: 'oxblood', nameSource: 'user', base: '#5b1414', steps: [ … 11 steps ] }, …]
-// each step: { label: 50, wide: { l, c, h }, fallback: { h, s, l }, clipped: { h, s, l } }
+// each step: { label: 50, wide: { l, c, h }, fallback: { h, s, l }, clipped: { h, s, l }, spot: false }
 
 const css = renderCss(ramps);
 const comparison = renderComparisonCss(ramps);   // see "Comparison stylesheet"
