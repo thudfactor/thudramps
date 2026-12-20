@@ -14,6 +14,8 @@ export interface RootColor {
 }
 
 const BISECTION_STEPS = 30;
+const SPOT_LIGHTNESS = 0.0075;
+const SPOT_HUE = 0.025;
 
 export function analyzeRoot(hex: string): RootColor {
   const color = toOklch(hex);
@@ -64,12 +66,31 @@ function clippedValue(wide: Oklch): Hsl {
   return roundedHsl(clipToSrgb({ mode: 'oklch', ...wide }));
 }
 
+export function clippingShift(wide: Oklch): { dL: number; dH: number } {
+  const clip = toOklch(clipToSrgb({ mode: 'oklch', ...wide }));
+  const dL = Math.abs(wide.l - clip.l);
+  if (clip.h === undefined) return { dL, dH: 0 };
+  const dh = ((clip.h - wide.h + 540) % 360) - 180;
+  return { dL, dH: Math.abs(2 * Math.sqrt(wide.c * clip.c) * Math.sin((dh * Math.PI) / 360)) };
+}
+
+function needsSpot(wide: Oklch): boolean {
+  const { dL, dH } = clippingShift(wide);
+  return dL > SPOT_LIGHTNESS || dH > SPOT_HUE;
+}
+
 export function buildSteps(root: RootColor): Step[] {
   return STEP_LABELS.map((label) => {
     const l = LIGHTNESS[label];
     const c = root.c * CHROMA_TAPER[label];
     const wide = wideValue(root, l, c);
-    return { label, wide, fallback: fallbackValue(root, l, c), clipped: clippedValue(wide) };
+    return {
+      label,
+      wide,
+      fallback: fallbackValue(root, l, c),
+      clipped: clippedValue(wide),
+      spot: needsSpot(wide),
+    };
   });
 }
 

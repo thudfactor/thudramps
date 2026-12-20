@@ -99,8 +99,8 @@ test('stderr summarizes each ramp name in input order', () => {
 
 test('a user name appears in the property names (quickstart #3)', () => {
   const r = run(['#5b1414:crimson', 'ad722c']);
-  assert.match(r.stdout, /\n {2}--crimson-500: hsl\(/);
-  assert.match(r.stdout, /\n {6}--crimson-500: oklch\(/);
+  assert.match(r.stdout, /\n {2}--crimson-500: oklch\(/);
+  assert.match(r.stdout, /\n {4}--crimson-500: hsl\(/);
   assert.match(r.stdout, /--crimson-base: #5b1414;/);
 });
 

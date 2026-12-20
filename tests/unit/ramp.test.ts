@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { converter } from 'culori/fn';
-import { analyzeRoot, buildSteps, fitChroma } from '../../src/ramp.ts';
-import { deltaEOK, isInGamut, toOklch } from '../../src/color.ts';
+import { analyzeRoot, buildSteps, clippingShift, fitChroma } from '../../src/ramp.ts';
+import { clipToSrgb, deltaEOK, isInGamut, toOklch } from '../../src/color.ts';
 import { STEP_LABELS, LIGHTNESS, CHROMA_TAPER } from '../../src/scale.ts';
 
 const oklch = toOklch;
@@ -193,4 +193,69 @@ test('clipped values for achromatic roots have hue 0 and saturation 0', () => {
       assert.equal(step.clipped.s, 0, `${hex} ${step.label}`);
     }
   }
+});
+
+test('clippingShift is 0 for a color already inside sRGB', () => {
+  const { dL, dH } = clippingShift({ l: 0.5, c: 0.05, h: 240 });
+  assert.ok(dL < 1e-9 && dH < 1e-9);
+});
+
+test('clippingShift ignores hue change at near-zero chroma', () => {
+  assert.ok(clippingShift({ l: 0.5, c: 0.001, h: 25 }).dH < 0.002);
+});
+
+test('clippingShift wraps hue across 0°/360°', () => {
+  // the clip of this color lands at hue ≈ 0.17°, a 0.5° change, not 359.5°
+  assert.ok(clippingShift({ l: 0.6, c: 0.25, h: 359.7 }).dH < 0.01);
+});
+
+test('clippingShift reports lightness and hue as non-negative magnitudes', () => {
+  for (const hex of ROOTS) {
+    for (const step of buildSteps(analyzeRoot(hex))) {
+      const { dL, dH } = clippingShift(step.wide);
+      assert.ok(dL >= 0 && dH >= 0, `${hex} ${step.label}`);
+    }
+  }
+});
+
+test('clippingShift separates lightness from hue: P3 red is lightness, dark P3 orange is hue', () => {
+  const red = buildSteps(analyzeRoot('#ff0000')).find((s) => s.label === 400)!;
+  const orange = buildSteps(analyzeRoot('#ff6600')).find((s) => s.label === 600)!;
+  const r = clippingShift(red.wide);
+  const o = clippingShift(orange.wide);
+  assert.ok(r.dL > 0.03 && r.dH < 0.005, `red ${JSON.stringify(r)}`);
+  assert.ok(o.dL < 0.005 && o.dH > 0.01, `orange ${JSON.stringify(o)}`);
+});
+
+test('spot is false for every step of in-sRGB and gray roots', () => {
+  for (const hex of ['#1a6384', ...GRAYS]) {
+    for (const step of buildSteps(analyzeRoot(hex))) assert.equal(step.spot, false, `${hex} ${step.label}`);
+  }
+});
+
+test('spot is false wherever wide is inside sRGB (FR-007)', () => {
+  for (const hex of ROOTS) {
+    for (const step of buildSteps(analyzeRoot(hex))) {
+      if (isInGamut.rgb({ mode: 'oklch', ...step.wide })) assert.equal(step.spot, false, `${hex} ${step.label}`);
+    }
+  }
+});
+
+test('spot means ΔL strictly above 0.0075 or ΔH strictly above 0.025', () => {
+  for (const hex of [...ROOTS, '#ff6600', '#00c8ff', '#00ff80']) {
+    for (const step of buildSteps(analyzeRoot(hex))) {
+      const { dL, dH } = clippingShift(step.wide);
+      assert.equal(step.spot, dL > 0.0075 || dH > 0.025, `${hex} ${step.label}`);
+    }
+  }
+});
+
+test('P3 red flags its lightness-shifted steps', () => {
+  const flagged = buildSteps(analyzeRoot('#ff0000')).filter((s) => s.spot).map((s) => s.label);
+  assert.deepEqual(flagged, [200, 300, 400, 600, 700, 800, 900]);
+});
+
+test('dark P3 orange is left to clipping: a small hue shift, no lightness shift', () => {
+  const flagged = buildSteps(analyzeRoot('#ff6600')).filter((s) => s.spot).map((s) => s.label);
+  assert.deepEqual(flagged, [200, 300]);
 });
