@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The public API includes the library exports, the
 `ramp` command-line interface, and the generated CSS custom property names.
 
-## [0.3.0] - 2026-12-19
+## [0.3.0] - 2026-12-21
 
 ### Changed
 
