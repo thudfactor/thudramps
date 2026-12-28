@@ -11,6 +11,7 @@ test('index exports exactly the contract runtime surface', () => {
     'parseColorArgs',
     'renderComparisonCss',
     'renderCss',
+    'renderTokens',
   ]);
 });
 

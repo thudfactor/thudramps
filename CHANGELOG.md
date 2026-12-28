@@ -3,7 +3,19 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). The public API includes the library exports, the
-`ramp` command-line interface, and the generated CSS custom property names.
+`ramp` command-line interface, and the generated CSS custom property names and token names.
+
+## [0.4.0] - 2026-12-28
+
+### Added
+
+- `--format=tokens`: writes a design token file (Design Tokens Community Group format, 2025.10)
+  instead of CSS. Steps that get a spot fallback carry it as `hex`.
+- Library: `renderTokens`.
+
+### Unchanged
+
+- The CSS output is byte-identical to 0.3.0, and `--format=css` is the default.
 
 ## [0.3.0] - 2026-12-21
 

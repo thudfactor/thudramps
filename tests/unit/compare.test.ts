@@ -76,3 +76,8 @@ test('resolveComparePath: a path resolving to the main file is an input error', 
     'same path as --filename (./a.css)',
   );
 });
+
+test('a derived path ends in .css when the main output is not CSS', () => {
+  assert.equal(deriveComparePath('out/ramps.tokens.json', false), 'out/ramps.tokens.compare.css');
+  assert.equal(deriveComparePath('ramps.tokens', false), 'ramps.compare.css');
+});

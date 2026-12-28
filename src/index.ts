@@ -5,3 +5,4 @@ export { InputError } from './errors.ts';
 export { parseColorArgs } from './parse.ts';
 export { generateRamps } from './ramp.ts';
 export { renderCss, renderComparisonCss } from './css.ts';
+export { renderTokens } from './tokens.ts';
