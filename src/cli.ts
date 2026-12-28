@@ -2,11 +2,12 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { extractCompare, resolveComparePath } from './compare.ts';
-import { InputError, generateRamps, parseColorArgs, renderComparisonCss, renderCss, type Ramp } from './index.ts';
+import { InputError, generateRamps, parseColorArgs, renderComparisonCss, renderCss, renderTokens, type Ramp } from './index.ts';
 
-const USAGE = `Usage: ramp <color>[:<name>] [<color>[:<name>] ...] [--filename <path>] [--compare[=<path>]]
+const USAGE = `Usage: ramp <color>[:<name>] [<color>[:<name>] ...] [--format <css|tokens>]
+            [--filename <path>] [--compare[=<path>]]
 
-Generate OKLCH color ramps with sRGB fallbacks as CSS custom properties.
+Generate OKLCH color ramps with sRGB fallbacks, as CSS custom properties or design tokens.
 
 Arguments:
   <color>                Hex color: #rgb, #rrggbb, rgb or rrggbb
@@ -14,12 +15,19 @@ Arguments:
                          Unnamed colors get the nearest name from a color list.
 
 Options:
-  -f, --filename <path>  Write CSS to <path> instead of stdout
+  -f, --filename <path>  Write the output to <path> instead of stdout
+  --format <css|tokens>  Write CSS custom properties (the default) or a design
+                         token JSON file
   --compare[=<path>]     Also write a side-by-side comparison stylesheet. Without
                          a path, it is named after --filename (palette.css →
                          palette.compare.css). Attach a path with "=", not a space.
   -h, --help             Show this help
 `;
+
+const RENDERERS = new Map([
+  ['css', renderCss],
+  ['tokens', renderTokens],
+]);
 
 const EXIT_INPUT = 1;
 const EXIT_IO = 2;
@@ -46,6 +54,7 @@ function parseCommandLine(args: string[]) {
       allowPositionals: true,
       options: {
         filename: { type: 'string', short: 'f' },
+        format: { type: 'string', default: 'css' },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -71,18 +80,20 @@ function main() {
     process.stdout.write(USAGE);
     return;
   }
+  const render = RENDERERS.get(values.format);
+  if (!render) fail('ramp: --format: must be "css" or "tokens"', EXIT_INPUT);
   if (positionals.length === 0) fail('ramp: no colors given', EXIT_INPUT);
 
   const ramps: Ramp[] = inputErrors(() => generateRamps(parseColorArgs(positionals)));
-  const comparePath = inputErrors(() => resolveComparePath(request, values.filename));
+  const comparePath = inputErrors(() => resolveComparePath(request, values.filename, render === renderCss));
 
   for (const { base, name, nameSource } of ramps) {
     process.stderr.write(`ramp: ${base} → ${name} (${nameSource})\n`);
   }
 
-  const css = renderCss(ramps);
-  if (values.filename === undefined) process.stdout.write(css);
-  else writeOutput(values.filename, css);
+  const output = render(ramps);
+  if (values.filename === undefined) process.stdout.write(output);
+  else writeOutput(values.filename, output);
 
   if (comparePath !== undefined) writeOutput(comparePath, renderComparisonCss(ramps));
 }

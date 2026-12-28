@@ -30,17 +30,21 @@ export function extractCompare(args: readonly string[]): { request: CompareReque
   return { request, rest };
 }
 
-export function deriveComparePath(filename: string): string {
+export function deriveComparePath(filename: string, mainIsCss = true): string {
   const { dir, name, ext } = parse(filename);
-  return format({ dir, name: `${name}.compare`, ext: ext || '.css' });
+  return format({ dir, name: `${name}.compare`, ext: (mainIsCss && ext) || '.css' });
 }
 
-export function resolveComparePath(request: CompareRequest, filename: string | undefined): string | undefined {
+export function resolveComparePath(
+  request: CompareRequest,
+  filename: string | undefined,
+  mainIsCss = true,
+): string | undefined {
   if (request.mode === 'off') return undefined;
   if (request.mode === 'derive' && filename === undefined) {
     throw compareError('needs --filename to derive a name, or use --compare=<path>');
   }
-  const path = request.mode === 'derive' ? deriveComparePath(filename!) : request.path;
+  const path = request.mode === 'derive' ? deriveComparePath(filename!, mainIsCss) : request.path;
   if (filename !== undefined && resolve(path) === resolve(filename)) {
     throw compareError(`same path as --filename (${path})`);
   }

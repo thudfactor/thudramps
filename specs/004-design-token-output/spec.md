@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Draft, waiting for review of the command line and the tests
+**Status**: Implemented; John chose `--format=tokens` on 2026-12-28
 
 **Input**: Thudsystem keeps its color ramps as design tokens in `tokens/ramps.tokens.json`. The values
 come from `ramp`, but a one-off script that isn't in either repository converts them. `ramp` should

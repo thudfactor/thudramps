@@ -9,13 +9,13 @@
 
 ## Phase 2: Implementation (after the design is reviewed)
 
-- [ ] T005 Implement `renderTokens` in `src/tokens.ts`. T003 goes green.
-- [ ] T006 Add `--format` to `src/cli.ts` and the usage text, and the `.css` rule to `src/compare.ts`.
+- [X] T005 Implement `renderTokens` in `src/tokens.ts`. T003 goes green.
+- [X] T006 Add `--format` to `src/cli.ts` and the usage text, and the `.css` rule to `src/compare.ts`.
   T004 goes green.
 
 ## Phase 3: Docs and release
 
-- [ ] T007 Update the README: command line, token output, library.
-- [ ] T008 Add the 0.4.0 changelog entry and set the version.
-- [ ] T009 Run `npm test && npm run typecheck`. Regenerate the file in a Thudsystem checkout and confirm
+- [X] T007 Update the README: command line, token output, library.
+- [X] T008 Add the 0.4.0 changelog entry and set the version.
+- [X] T009 Run `npm test && npm run typecheck`. Regenerate the file in a Thudsystem checkout and confirm
   that `npm test` passes there and `dist/tokens.css` doesn't change.
